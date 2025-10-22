@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Dawn Echos</title>
+  <style> /* Ui from Ronnarit */
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: "Prompt", sans-serif;
+      background-color: black;
+      color: white;
+      user-select: none;
+    }
+
+    #bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      transition: opacity 1s ease;
+      opacity: 0;
+    }
+
+    #start-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: url(images/BG/NewInterFace.png) center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #game-title {
+      font-size: 4em;
+      color: #ff4000;
+      font-weight: 900;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+      margin-bottom: 80px;
+      letter-spacing: 2px;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.8em;
+      margin: 10px;
+      cursor: pointer;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+      transition: all 0.3s ease;
+    }
+    .menu-btn:hover {
+      color: #ff4000;
+      transform: scale(1.1);
+    }
+    /*Kiettisak*/
+    #character-left, #character-right {
+      position: absolute;
+      bottom: 0px;
+      width: 45%;
+      height: 70%;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      transition: opacity 0.5s, transform 0.3s;
+      opacity: 0;
+    }
+    #character-left { left: 0; transform: translateX(-50px); }
+    #character-right { right: 0; transform: translateX(50px); }
+    
+    #choices-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 15;
+      align-items: center;
+    }
+
+    .choice-btn {
+      background: rgba(10, 20, 40, 0.85);
+      border: 1px solid cyan;
+      border-radius: 10px;
+      padding: 15px 30px;
+      font-size: 1.3em;
+      color: #fff;
+      font-family: "Prompt", sans-serif;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 15px rgba(0,255,255,0.4);
+      width: 450px;
+      text-align: center;
+    }
+    .choice-btn:hover {
+      background: rgba(0, 255, 255, 0.4);
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(0,255,255,0.7);
+    }
+
+    /*Creat by Thadchadet & Naphat*/
+    #dialogue-box {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 160px;
+      background: rgba(0, 0, 0, 0.7);
+      font-size: 1.2em;
+      padding: 20px 40px;
+      box-sizing: border-box;
+      display: none;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    #character-name {
+      font-weight: bold;
+      font-size: 1.4em;
+      color: #ff9933;
+      margin-bottom: 10px;
+    }
+
+    #next-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 30px;
+      font-size: 1em;
+      opacity: 0.7;
+      color: #fff;
+    }
+
+    #location-popup {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      background: rgba(0, 0, 30, 0.7);
+      border-left: 4px solid #6cf;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1.2em;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.8s ease;
+      z-index: 8;
+      pointer-events: none;
+    }
+    #location-popup.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    #in-game-menu {
+      position: fixed;
+      bottom: 180px;
+      right: 30px;
+      display: flex;
+      flex-direction: row;
+      gap: 15px;
+      z-index: 20;
+      display: none;
+    }
+
+    .game-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      padding: 10px 18px;
+      font-size: 1.1em;
+      color: #fff;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 10px rgba(0,255,255,0.3);
+    }
+    .game-btn:hover {
+      background: rgba(0, 255, 255, 0.3);
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0,255,255,0.6);
+    }
+
+    #setting-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,20,0.9);
+      border: 2px solid cyan;
+      border-radius: 15px;
+      padding: 30px;
+      width: 300px;
+      color: white;
+      text-align: center;
+      display: none;
+      z-index: 30;
+    }
+
+    #setting-popup h2 {
+      margin-bottom: 15px;
+      color: cyan;
+    }
+
+    input[type="range"] {
+      width: 80%;
+      margin: 10px 0;
+    }
+
+    #close-setting {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    #close-setting:hover {
+      background: rgba(0,255,255,0.3);
+    }
+
+    #log-popup {
+      position: fixed;
+      bottom: 350px;
+      right: 30px;
+      background: rgba(0,0,30,0.8);
+      border: 1px solid cyan;
+      border-radius: 10px;
+      width: 300px;
+      height: 200px;
+      overflow-y: auto;
+      display: none;
+      color: #fff;
+      padding: 10px;
+      font-size: 0.9em;
+      z-index: 30;
+    }
+
+    #confirm-dialog {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .confirm-content {
+      background-color: rgba(10, 20, 40, 0.9);
+      padding: 30px 40px;
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid cyan;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+    }
+
+    .confirm-content p {
+      font-size: 1.5em;
+      margin-bottom: 25px;
+    }
+
+    .confirm-buttons button {
+      background-color: rgba(0, 255, 255, 0.2);
+      border: 1px solid cyan;
+      color: white;
+      padding: 10px 25px;
+      font-size: 1.1em;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+    }
+
+    .confirm-buttons button:hover {
+      background-color: rgba(0, 255, 255, 0.5);
+      transform: scale(1.05);
+    }
+
+    #toggle-music-btn {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      padding: 10px 18px;
+      font-size: 1.5em; /* ขยาย emoji ให้อ่านง่าย */
+      color: #fff;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 10px rgba(0,255,255,0.3);
+      z-index: 11;
+    }
+    #toggle-music-btn:hover {
+      background: rgba(0, 255, 255, 0.3);
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0,255,255,0.6);
+    }
+
+  </style>
+</head>
+<body>
+  <audio id="menu-bgm" src="BGM/MainMenu/OST12.mp3" loop autoplay></audio> 
+  <audio id="bgm" loop></audio>
+  <img id="bg">
+  <div id="character-left"></div>
+  <div id="character-right"></div>
+
+
+  <div id="start-screen">
+    <div id="game-title">Dawn Echos</div>
+    <button class="menu-btn" id="newgame-btn">New Game</button>
+    <button class="menu-btn" id="setting-btn">Setting</button>
+    <button class="menu-btn" id="exit-btn">Exit</button>
+    
+    <button id="toggle-music-btn">🔇</button>
+  </div>
+
+  <div id="dialogue-box">
+    <div id="character-name"></div>
+    <div id="text"></div>
+    <div id="next-hint">▶ คลิกเพื่อไปต่อ</div>
+  </div>
+
+  <div id="location-popup"></div>
+
+  <div id="in-game-menu">
+    <button class="game-btn" id="btn-back">⬅️ Back</button>
+    <button class="game-btn" id="btn-setting">⚙️ Setting</button>
+    <button class="game-btn" id="btn-log">📝 Log</button>
+    <button class="game-btn" id="btn-menu">🏠 Menu</button>
+    <button class="game-btn" id="btn-skip">⏭️ Skip</button>
+  </div>
+  
+  <div id="choices-container"></div>
+
+  <div id="setting-popup">
+    <h2>ตั้งค่าเสียง</h2>
+
+    <div>(Master)</div>
+    <input type="range" id="master-volume" min="0" max="1" step="0.01" value="1.0">
+    <br>
+    
+    <div>BGM</div>
+    <input type="range" id="bgm-volume" min="0" max="1" step="0.01" value="0.5">
+    <br>
+
+    <div>SFX</div>
+    <input type="range" id="sfx-volume" min="0" max="1" step="0.01" value="0.7">
+    <br>
+    
+    <button id="close-setting">ปิด</button>
+  </div>
+  <div id="log-popup"></div>
+
+  <div id="confirm-dialog">
+    <div class="confirm-content">
+      <p>จะเริ่มเกมเลยหรือไม่</p>
+      <div class="confirm-buttons">
+        <button id="confirm-yes">Yes</button>
+        <button id="confirm-no">No</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const scenes = [
+      {
+        label: "start",
+        bg: "images/BG/UniversalRoom.png",
+        bgm: "BGM/BGMINGAME/FunkyRoad.mp3",
+        location: "ห้องเรียนหลัก",
+        speaker: "เพื่อน",
+        side: "right",
+        character: "images/Characters/mob03.png",
+        text: "ตอนนี้งานชั้นยังทำไม่เสร็จ ช่วยรอก่อนนะ",
+        next: "RikuyaScene1"
+      },
+      {
+        label: "RikuyaScene1",
+        bg: "images/BG/UniversalRoom.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Rikuya.png",
+        text: "อืม... ไม่เป็นไรหรอก",
+        next: "Friend1"
+      },
+      {
+        label: "Friend1",
+        bg: "images/BG/UniversalRoom.png",
+        speaker: "เพื่อน",
+        side: "right",
+        character: "images/Characters/mob03.png",
+        text: "ขอโทษจริง ๆ นะ อีกไม่เกินสิบ นาทีแน่นอน",
+        next: "RikuyaScene2"
+      },
+      {
+        label: "RikuyaScene2",
+        bg: "images/BG/UniversalRoom.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Rikuya.png",
+        text: "ไม่รีบหรอก ชั้นเองก็ยังง่วงอยู่เลย",
+        next: "continue_story"
+      },
+      {
+        label: "continue_story",
+        bg: "images/BG/Black.jpg",
+        speaker: "ณ ห้องเรียน",
+        side: "left",
+        text: "เขาพูดพลางพิงศอกกับโต๊ะมองท้องฟ้านอกหน้าต่างสีฟ้าสว่างจนแสบตา [ทำไมวันนี้มันเงียบจัง...] เขาคิดในใจก่อนที่เปลือกตาจะหนักลงทุกทีเสียงในห้องเริ่มห่างออกไป... จนกระทั่งเงียบสนิท",
+        next: "NS"
+      },
+      {
+        label: "NS",
+        bg: "images/BG/Black.jpg",
+        speaker: "ณ ห้องเรียน",
+        side: "left",
+        text: "เมื่อเขาค่อยๆ ลืมตาอีกครั้งพบว่าห้องเรียนที่เคยอยู่นั้นกลับพังพินาศแบบไม่เหลือเค้าโครงเดิม",
+        next: "RikuyaScene3"
+      },
+      {
+        label: "RikuyaScene3",
+        bg: "images/BG/BrokenRoom.png",
+        bgm: "BGM/BGMINGAME/BlackScene.mp3",
+        location: "ห้องเรียนที่พังพินาศ",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Tokjai.png",
+        text: "...อะไรเนี่ย?",
+        next: "RikuyaScene4"
+      },
+      {
+        label: "RikuyaScene4",
+        bg: "images/BG/BrokenRoom.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Tokjai.png",
+        text: "ทุกคนไปไหนหมด?",
+        next: "Opendoor"
+      },
+      {
+        label: "Opendoor",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/SLopendoor.mp3",
+        speaker: "เสียงประตูที่ดังจากความมืด",
+        side: "left",
+        text: "......",
+        next: "RikuyaScene5"
+      },
+      {
+        label: "RikuyaScene5",
+        bg: "images/BG/BrokenRoom.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Tokjai.png",
+        text: "ใครน่ะ?.... หวัดดี??...มีใครอยู่ไหม?",
+        next: "NS1"
+      },
+      {
+        label: "NS1",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/FootStep1.mp3",
+        speaker: "เสียงประตูที่ดังจากความมืด",
+        side: "Center",
+        text: "ริคุยะ ได้เดินไปตามเสียงประตูที่เปิดออกมาและสิ่งที่เขาพบตรงหน้านั้น เป็นสิ่งที่ไม่เคยเจอมาก่อน รูปร่างคล้ายกับมนุษย์ แต่ร่างกายดูผิดกับมนุษย์ ดูเหมือนสิ่งมีชีวิตที่นั้นทำท่าทางเหมือนกำกำลังจะพุ่งใส่ริคุยะ",
+        next: "RikuyaScene5"
+      },
+      {
+        label: "NS1",
+        bg: "images/BG/Monster.png",
+        sfx: "BGM/SFX/Roar.mp3",
+        speaker: "ร่างนั้นยกหัวขึ้นอย่างช้า ๆแล้วส่งเสียงคำราม",
+        side: "Center",
+        text: "hhhhhssHHhhh-aaahhh... grrrrrrrRHHHHHH— KRRRRAAAAaaaHHHHH! *ก่อนจะพุ่งเข้าหาเขาอย่างรวดเร็ว*",
+        next: "NS2"
+      },
+      {
+        label: "NS2",
+        bg: "images/BG/MON2.jpeg",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/GD1.png",
+        text: "อย่า...อย่าเข้ามานะ!",
+        choices: [
+            { text: "หนีออกจากห้องเรียนทันที", target: "Run", sfx: "BGM/SFX/Click.mp3" }, 
+            { text: "คว้าเก้าอี้สู้กับมัน", target: "Fight", sfx: "BGM/SFX/Click.mp3" },
+        ]
+      },
+      {
+        label: "Run",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/",
+        speaker: "ณ ถนนในเมือง",
+        side: "Center",
+        text: "ริคุยะวิ่งสุดแรงจนปอดแทบระเบิดแสงแดดยามบ่ายแทงทะลุเงาอาคารเข้ามาเขาหยุดหอบข้างถนนที่แตกร้าวเศษกระจกสะท้อนภาพท้องฟ้าที่ปกคลุมด้วยหมอกควันสีเทา",
+        next: "NS3"
+      },
+      {
+        label: "Fight",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/",
+        speaker: "เสียงกรีดร้องสะท้อนในความมืด เลือดกระเซ็นบนผนังสีเทา",
+        side: "Center",
+        text: "",
+        next: "Badend1"
+      },
+      {
+        label: "Badend1",
+        bg: "images/BG/MON3.jpeg",
+        sfx: "BGM/SFX/",
+        speaker: "เขาตื่นขึ้นอีกครั้ง... แต่ไม่ใช่ในร่างของมนุษย์อีกต่อไป",
+        side: "Center",
+        text: "อ๊ากกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก",
+        next: "End"
+      },
+      {
+        label: "NS3",
+        location: "เมืองที่ถูกทำลาย",
+        bg: "images/BG/City.jpeg",
+        bgm: "BGM/BGMINGAME/Roat1.mp3",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Run.png",
+        text: "หายไปแล้ว... มันหายไปจริง ๆ...",
+        next: "NS4"
+      },
+      {
+        label: "NS4",
+        location: "เมืองที่ถูกทำลาย",
+        bg: "images/BG/City.jpeg",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Run.png",
+        text: "แสง... มันกลัวแสงแดดสินะ",
+        next: "NS5"
+      },
+      {
+        label: "NS5",
+        bg: "images/BG/City.jpeg",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/GD.png",
+        text: "นี่มัน...เกิดอะไรขึ้นกับเมืองกันแน่?",
+        next: "NS6"
+      },
+      {
+        label: "NS6",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/FootStep1.mp3",
+        speaker: "",
+        side: "left",
+        text: "เขาเดินไปเรื่อย ๆ จนเห็นป้อมปราการเก่าใหญ่ มีแสงไฟตรวจตราไปมาราวกับว่ากำลังเฝ้าระวังอะไรอยู่",
+        next: "NS7"
+      },
+      {
+        label: "NS7",
+        location: "หน้าป้อมปราการ",
+        bg: "images/BG/MGG.png",
+        bgm: "BGM/BGMINGAME/FontTW.mp3",
+        sfx: "BGM/SFX/M16Cocking.mp3",
+        speaker: "ทหารเฝ้ายาม",
+        side: "right",
+        character: "images/Characters/Soilder.png",
+        text: "หยุดอยู่ตรงนั้น! ใครน่ะ!?",
+        next: "NS8"
+      },
+      {
+        label: "NS8",
+        bg: "images/BG/MGG.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Rikuya.png",
+        text: "เดี๋ยวก่อน! ผมเป็นแค่คนธรรมดา",
+        next: "NS9"
+      },
+      {
+        label: "NS9",
+        bg: "images/BG/MGG.png",
+        speaker: "ทหารเฝ้ายาม",
+        side: "right",
+        character: "images/Characters/Soilder.png",
+        text: "ชั้นจะรู้ได้ไงว่านายได้ไม่ได้ติดเชื้อ! ถ้าปล่อยให้เข้าไปโดยไม่ตรวจสอบคนในที่หลบภัยไม่ปลอดภัยแน่",
+        next: "NS10"
+      },
+      {
+        label: "NS10",
+        bg: "images/BG/MGG.png",
+        speaker: "ริคุยะ",
+        side: "left",
+        character: "images/Characters/Rikuya.png",
+        text: "แล้วคุณจะให้ผมพิสูจน์ได้ยังไงว่าผมไม่ใช่ผู้ติดเชื่อ",
+        next: "NS11"
+      },
+      {
+        label: "NS11",
+        bg: "images/BG/MGG.png",
+        speaker: "ทหารเฝ้ายาม",
+        side: "right",
+        character: "images/Characters/Soilder.png",
+        text: "ถ้านายฝ่าแอ่งน้ำนั้นมาได้ก็แสดงว่าไม่ได้ติดเชื่อ",
+        next: "NS12"
+      },
+      {
+        label: "NS12",
+        bg: "images/BG/Black.jpg",
+        speaker: "",
+        side: "left",
+        text: "",
+        choices: [
+            { text: "ข้ามแอ่งน้ำนั่นให้ดู", target: "C1", sfx: "BGM/SFX/Click.mp3" }, 
+            { text: "ปฏิเสธและบุกเข้าไปเอง", target: "C2", sfx: "BGM/SFX/Click.mp3" },
+        ]
+      },
+      {
+        label: "C1",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/FootStep1.mp3",
+        speaker: "หลังจากพิสูจน์ตัวเอง เขาถูกพาเข้าไปในภายในศูนย์หลบภัยไฟสีส้มกระพริบ ดวงตาหลายคู่จับจ้องมาที่เขา",
+        side: "Center",
+        text: "...",
+        next: "NS13"
+      },
+      {
+        label: "C2",
+        bg: "images/BG/Black.jpg",
+        sfx: "BGM/SFX/49mm.mp3",
+        speaker: "...",
+        side: "Center",
+        text: "เสียงปืนดังขึ้นพร้อมกลิ่นดินปืนกระจายทั่วอากาศ",
+        next: "Badend2"
+      },
+      {
+        label: "Badend2",
+        bg: "images/BG/Black.jpg",
+        speaker: "...",
+        side: "Center",
+        text: "เขาตายไปในฐานะคนแปลกหน้า... ที่ไม่มีใครจำชื่อได้",
+        next: "End"
+      },
+      {
+        label: "NS13",
+        bg: "images/BG/InMM.png",
+        bgm: "BGM/BGMINGAME/InMM.mp3",
+        sfx: "BGM/SFX/Talk1.mp3",
+        speaker: "มิคาเอริ",
+        side: "right",
+        character: "images/Characters/Mikaeri.png",
+        text: "นี้ริคุยะ นายน่ะเป็นคนที่พึ่งมาใหม่หรอ?",
+        next: "end"
+      },
+      {
+        label: "End",
+        bg: "images/BG/0.png",
+        bgm: "",
+        speaker: "",
+        side: "center",
+        text: ""
+      },
+    ];
+    
+        // OOP เริ่มจากตรงนี้!!!!!!!!!! // 
+    class VisualNovel {
+      constructor(scenes) {
+        this.scenes = scenes;
+        this.current = 0;
+        this.sceneLabels = {};
+        this.currentBgm = ""; // <-- NEW: BGM Tracker
+        
+        // --- ##### NEW TYPEWRITER VARS ##### ---
+        this.typewriterInterval = null; // ตัวจับ Interval
+        this.isTyping = false;          // สถานะกำลังพิมพ์
+        this.typingSpeed = 50;          // ความเร็ว (ms)
+        // --- ##### END NEW ##### ---
+
+        this.ui = {};
+        this.audio = {};
+
+        this.findDOMElements();
+        this.mapSceneLabels();
+
+        // 1. โหลดค่าเสียง Master ที่บันทึกไว้
+        const savedMasterVolume = localStorage.getItem('gameMasterVolume');
+        if (savedMasterVolume !== null) {
+          this.ui.masterVolume.value = savedMasterVolume;
+        } else {
+          this.ui.masterVolume.value = 1.0; // ค่าเริ่มต้น
+        }
+
+        // 2. โหลดค่าเสียง BGM ที่บันทึกไว้
+        const savedBgmVolume = localStorage.getItem('gameBgmVolume');
+        if (savedBgmVolume !== null) {
+          this.ui.bgmVolume.value = savedBgmVolume;
+        } // (default 0.5 จาก HTML)
+
+        // 3. โหลดค่าเสียง SFX ที่บันทึกไว้ (ถ้ามี)
+        const savedSfxVolume = localStorage.getItem('gameSfxVolume');
+        if (savedSfxVolume !== null) {
+          this.ui.sfxVolume.value = savedSfxVolume;
+        } // (default 0.7 จาก HTML)
+
+        // 5. ใช้ค่าที่โหลดมาตั้งค่าเสียงทั้งหมด
+        this.updateAllVolumes();
+        
+        this.bindEventListeners();
+        
+        // โค้ดส่วนนี้จะพยายามเล่นเพลงอัตโนมัติ
+        this.audio.menuBgm.play().then(() => {
+            this.ui.toggleMusicBtn.textContent = '🔇'; // เล่นได้, แสดงไอคอนปิดเสียง
+        }).catch(e => {
+            console.log("Audio play was prevented by browser.");
+            this.ui.toggleMusicBtn.textContent = '🎵'; // เล่นไม่ได้ (โดนบล็อค), แสดงไอคอนเปิดเสียง
+        });
+      }
+
+      mapSceneLabels() {
+        this.scenes.forEach((scene, index) => {
+          if (scene.label) {
+            this.sceneLabels[scene.label] = index;
+          }
+        });
+      }
+      
+      findDOMElements() {
+        this.ui.startScreen = document.getElementById("start-screen");
+        this.ui.dialogueBox = document.getElementById("dialogue-box");
+        this.ui.inGameMenu = document.getElementById("in-game-menu");
+        
+        this.ui.bgImg = document.getElementById("bg");
+        this.ui.textDiv = document.getElementById("text");
+        this.ui.nameDiv = document.getElementById("character-name");
+        this.ui.charLeft = document.getElementById("character-left");
+        this.ui.charRight = document.getElementById("character-right");
+        this.ui.locationPopup = document.getElementById("location-popup");
+        this.ui.nextHint = document.getElementById("next-hint");
+        
+        this.audio.bgm = document.getElementById("bgm");
+        this.audio.menuBgm = document.getElementById("menu-bgm");
+        
+        this.ui.settingPopup = document.getElementById("setting-popup");
+        this.ui.logPopup = document.getElementById("log-popup");
+        
+        this.ui.newGameBtn = document.getElementById("newgame-btn");
+        this.ui.settingBtn = document.getElementById("setting-btn");
+        this.ui.exitBtn = document.getElementById("exit-btn");
+        this.ui.btnBack = document.getElementById("btn-back");
+        this.ui.btnSetting = document.getElementById("btn-setting");
+        this.ui.btnLog = document.getElementById("btn-log");
+        this.ui.btnMenu = document.getElementById("btn-menu");
+        this.ui.btnSkip = document.getElementById("btn-skip");
+        this.ui.closeSetting = document.getElementById("close-setting");
+        
+        this.ui.masterVolume = document.getElementById("master-volume");
+        this.ui.bgmVolume = document.getElementById("bgm-volume");
+        this.ui.sfxVolume = document.getElementById("sfx-volume");
+        
+        this.ui.confirmDialog = document.getElementById("confirm-dialog");
+        this.ui.confirmYesBtn = document.getElementById("confirm-yes");
+        this.ui.confirmNoBtn = document.getElementById("confirm-no");
+
+        this.ui.choicesContainer = document.getElementById("choices-container");
+        
+        this.ui.toggleMusicBtn = document.getElementById("toggle-music-btn");
+      }
+
+      bindEventListeners() { //oop//
+        this.ui.newGameBtn.addEventListener("click", this.start.bind(this));
+        this.ui.settingBtn.addEventListener("click", this.toggleSettingPopup.bind(this, true));
+        this.ui.exitBtn.addEventListener("click", this.exitGame.bind(this));
+        
+        this.ui.dialogueBox.addEventListener("click", this.nextScene.bind(this));
+        this.ui.btnBack.addEventListener("click", this.goBack.bind(this));
+        
+        this.ui.btnSetting.addEventListener("click", this.toggleSettingPopup.bind(this, true));
+        this.ui.btnLog.addEventListener("click", this.toggleLogPopup.bind(this));
+        this.ui.btnMenu.addEventListener("click", this.returnToMenu.bind(this));
+        this.ui.btnSkip.addEventListener("click", this.skipToEnd.bind(this));
+        
+        this.ui.closeSetting.addEventListener("click", this.toggleSettingPopup.bind(this, false));
+        
+        // --- VOLUME LISTENERS ---
+        this.ui.masterVolume.addEventListener("input", (e) => this.setMasterVolume(e.target.value));
+        this.ui.bgmVolume.addEventListener("input", (e) => this.setBGMVolume(e.target.value));
+        this.ui.sfxVolume.addEventListener("input", (e) => this.setSFXVolume(e.target.value));
+        
+        this.ui.confirmYesBtn.addEventListener("click", () => {
+          this.ui.confirmDialog.style.display = 'none';
+          this.beginGame();
+        });
+        
+        this.ui.confirmNoBtn.addEventListener("click", () => {
+          this.ui.confirmDialog.style.display = 'none';
+        });
+
+        this.ui.toggleMusicBtn.addEventListener("click", this.toggleMenuMusic.bind(this));
+      }
+
+      start() {
+        this.ui.confirmDialog.style.display = 'flex';
+      }
+
+      beginGame() {
+        this.current = 0;
+        this.ui.startScreen.style.display = "none";
+        this.ui.dialogueBox.style.display = "block";
+        this.ui.inGameMenu.style.display = "flex";
+
+        this.audio.menuBgm.pause(); 
+        this.ui.toggleMusicBtn.style.display = 'none';
+        
+        // ( showScene will handle it)
+        
+        this.ui.logPopup.innerHTML = '';
+        this.showScene();
+        this.logCurrentScene();
+      }
+      
+      nextScene() {
+        // --- ##### NEW: TYPEWRITER SKIP LOGIC ##### ---
+        if (this.isTyping) {
+          // ถ้ากำลังพิมพ์: ให้แสดงข้อความจนจบแทนการไปฉากถัดไป
+          clearInterval(this.typewriterInterval);
+          this.typewriterInterval = null;
+          this.isTyping = false;
+          
+          const scene = this.scenes[this.current];
+          this.ui.textDiv.textContent = scene.text; // แสดงข้อความเต็ม
+
+          // แสดง "คลิกเพื่อไปต่อ" ถ้าฉากนี้ไม่มีตัวเลือก และมีข้อความ
+          if (scene.text && scene.text.length > 0 && (!scene.choices || scene.choices.length === 0)) {
+              this.ui.nextHint.style.display = 'block';
+          }
+          return; // หยุดฟังก์ชันไว้แค่นี้ รอคลิกครั้งถัดไป
+        }
+        // --- ##### END NEW ##### ---
+
+        const currentScene = this.scenes[this.current];
+
+        if (currentScene && currentScene.choices) {
+          return;
+        }
+
+        if (currentScene && currentScene.next) {
+            const targetIndex = this.sceneLabels[currentScene.next];
+            if (typeof targetIndex !== 'undefined') {
+                this.current = targetIndex;
+            } else {
+                console.error(`Error: Next label "${currentScene.next}" not found. Advancing to next scene.`);
+                this.current++;
+            }
+        } else {
+            this.current++;
+        }
+
+        if (this.current < this.scenes.length) {
+          this.showScene();
+          this.logCurrentScene();
+        } else {
+          this.endGame();
+        }
+      }
+
+      makeChoice(targetLabel) {
+        const targetIndex = this.sceneLabels[targetLabel];
+        
+        if (typeof targetIndex !== 'undefined') {
+          this.current = targetIndex;
+          this.showScene();
+          this.logCurrentScene();
+        } else {
+          console.error(`Error: Label "${targetLabel}" not found.`);
+          this.nextScene();
+        }
+      }
+
+      goBack() {
+        if (this.current > 0) {
+          this.current--;
+          this.showScene();
+        }
+      }
+
+      skipToEnd() {
+        this.current = this.scenes.length - 1;
+        this.showScene();
+        this.logCurrentScene();
+      }
+
+      endGame() {
+        this.ui.nameDiv.textContent = "";
+        this.ui.textDiv.textContent = "To be continued...";
+        this.ui.nextHint.style.display = "none";
+        this.ui.choicesContainer.innerHTML = '';
+        this.ui.charLeft.style.opacity = 0;
+        this.ui.charRight.style.opacity = 0;
+        this.audio.bgm.pause();
+      }
+
+      showScene() {
+        const scene = this.scenes[this.current];
+        if (!scene) return this.endGame();
+
+        // --- ##### NEW BGM LOGIC ##### ---
+        if (scene.bgm !== undefined) { 
+          if (this.currentBgm !== scene.bgm) {
+            this.currentBgm = scene.bgm;
+
+            if (this.currentBgm) {
+              this.audio.bgm.src = this.currentBgm;
+              this.audio.bgm.play().catch(e => console.warn("BGM play warning:", e.message));
+            } else {
+              this.audio.bgm.pause();
+              this.audio.bgm.src = "";
+            }
+          }
+        }
+        // --- ##### END NEW BGM LOGIC ##### ---
+
+        // *** เล่น SFX ประจำฉาก (ถ้ามี) ***
+        if (scene.sfx) {
+          this.playSFX(scene.sfx);
+        }
+        // *** END NEW ***
+
+        this.ui.choicesContainer.innerHTML = '';
+
+        this.ui.bgImg.style.opacity = 0;
+        setTimeout(() => {
+          this.ui.bgImg.src = scene.bg;
+          this.ui.bgImg.style.opacity = 1;
+        }, 300);
+
+        if (scene.location) {
+          this.showLocationPopup(scene.location);
+        }
+
+        // --- ##### MODIFIED: TYPEWRITER LOGIC ##### ---
+        // หยุดการพิมพ์ข้อความเก่า (ถ้ามี)
+        if (this.typewriterInterval) {
+          clearInterval(this.typewriterInterval);
+          this.typewriterInterval = null;
+        }
+        this.isTyping = false;
+
+        this.ui.nameDiv.textContent = scene.speaker;
+        // this.ui.textDiv.textContent = scene.text; // <-- ลบอันเก่าออก
+        this.startTypewriter(scene.text); // <-- เรียกใช้ฟังก์ชันใหม่
+        // --- ##### END MODIFIED ##### ---
+
+
+        this.updateCharacter('left', null);
+        this.updateCharacter('right', null);
+        if (scene.speaker && scene.character) {
+          this.updateCharacter(scene.side, scene.character);
+        }
+        
+        // --- ##### MODIFIED: CHOICE LOGIC ##### ---
+        if (scene.choices && scene.choices.length > 0) {
+          // this.ui.nextHint.style.display = 'none'; // <-- ลบออก (startTypewriter จัดการแล้ว)
+          
+          scene.choices.forEach(choice => {
+            const button = document.createElement('button');
+            button.textContent = choice.text;
+            button.className = 'choice-btn';
+            
+            button.onclick = () => {
+              if (choice.sfx) {
+                this.playSFX(choice.sfx);
+              }
+              this.makeChoice(choice.target);
+            };
+            
+            this.ui.choicesContainer.appendChild(button);
+          });
+        } 
+        // else {
+        //   this.ui.nextHint.style.display = 'block'; // <-- ลบออก (startTypewriter จัดการแล้ว)
+        // }
+        // --- ##### END MODIFIED ##### ---
+      }
+
+      updateCharacter(side, characterUrl) {
+        const charElement = (side === 'left') ? this.ui.charLeft : this.ui.charRight;
+        
+        if (characterUrl) {
+          charElement.style.backgroundImage = `url(${characterUrl})`;
+          charElement.style.opacity = 1;
+          charElement.style.transform = "translateX(0)";
+        } else {
+          charElement.style.opacity = 0;
+          charElement.style.transform = (side === 'left') ? "translateX(-50px)" : "translateX(50px)";
+        }
+      }
+
+      showLocationPopup(name) {
+        this.ui.locationPopup.textContent = name;
+        this.ui.locationPopup.classList.add("show");
+        setTimeout(() => this.ui.locationPopup.classList.remove("show"), 3000);
+      }
+
+      // --- ##### NEW TYPEWRITER FUNCTION ##### ---
+      startTypewriter(fullText) {
+        // ป้องกัน text เป็น undefined หรือ null
+        if (fullText === undefined || fullText === null) {
+          fullText = ""; 
+        }
+
+        let charIndex = 0;
+        this.ui.textDiv.textContent = ""; // ล้างข้อความเก่า
+        this.isTyping = true;
+        this.ui.nextHint.style.display = 'none'; // ซ่อน "คลิกเพื่อไปต่อ" ระหว่างพิมพ์
+
+        this.typewriterInterval = setInterval(() => {
+          if (charIndex < fullText.length) {
+            this.ui.textDiv.textContent += fullText[charIndex];
+            charIndex++;
+          } else {
+            // พิมพ์จบแล้ว
+            clearInterval(this.typewriterInterval);
+            this.typewriterInterval = null;
+            this.isTyping = false;
+            
+            // แสดง "คลิกเพื่อไปต่อ" ถ้าฉากนี้ไม่มีตัวเลือก และมีข้อความ
+            const scene = this.scenes[this.current];
+            if (fullText.length > 0 && (!scene.choices || scene.choices.length === 0)) {
+                this.ui.nextHint.style.display = 'block';
+            }
+          }
+        }, this.typingSpeed); // ใช้ความเร็วที่ตั้งไว้
+      }
+      // --- ##### END NEW TYPEWRITER FUNCTION ##### ---
+      
+      logCurrentScene() {
+        const scene = this.scenes[this.current];
+        if (scene.speaker || scene.text) {
+          this.ui.logPopup.innerHTML += `<div><strong>${scene.speaker || ''}</strong>: ${scene.text}</div>`;
+        }
+      }
+
+      toggleSettingPopup(show) {
+        this.ui.settingPopup.style.display = show ? "block" : "none";
+      }
+
+      toggleLogPopup() {
+        const currentDisplay = this.ui.logPopup.style.display;
+        this.ui.logPopup.style.display = (currentDisplay === "none" || currentDisplay === "") ? "block" : "none";
+      }
+
+      returnToMenu() {
+        if (confirm("กลับไปหน้าเมนูหลัก?")) {
+          // บันทึกค่าเสียงทั้งหมดแล้วใน localStorage
+          location.reload();
+        }
+      }
+
+      
+      // 1. ตัวอัปเดตหลัก: คำนวณและใช้ค่าที่ผสมกัน
+      updateAllVolumes() {
+        const master = parseFloat(this.ui.masterVolume.value);
+        const bgm = parseFloat(this.ui.bgmVolume.value);
+        
+        // อัปเดตเสียง BGM ที่กำลังเล่น (Menu และ In-Game)
+        this.audio.bgm.volume = master * bgm;
+        this.audio.menuBgm.volume = master * bgm;
+        
+        
+        // (SFX จะถูกคำนวณตอนเล่นใน playSFX)
+      }
+
+      // 2. Setter: บันทึกค่าและเรียกตัวอัปเดต
+      setMasterVolume(value) {
+        localStorage.setItem('gameMasterVolume', value);
+        this.updateAllVolumes();
+      }
+      
+      setBGMVolume(value) {
+        localStorage.setItem('gameBgmVolume', value);
+        this.updateAllVolumes();
+      }
+      
+      setSFXVolume(value) {
+        localStorage.setItem('gameSfxVolume', value);
+        // ไม่ต้องเรียก updateAllVolumes() เพราะ SFX ถูกคำนวณสด
+      }
+      
+      // (REMOVED setVoiceVolume)
+
+      // 3. Player: เล่นเสียงโดยใช้ค่าที่คำนวณแล้ว
+      playSFX(src) {
+        if (!src) return;
+        
+        try {
+          const sfx = new Audio(src);
+          // คำนวณเสียง SFX สดๆ
+          const master = parseFloat(this.ui.masterVolume.value);
+          const sfxVol = parseFloat(this.ui.sfxVolume.value);
+          sfx.volume = master * sfxVol; 
+          
+          sfx.play().catch(e => console.warn("SFX play warning:", e.message, "Path:", src));
+        } catch (e) {
+          console.error("Error creating SFX Audio:", e, "Path:", src);
+        }
+      }
+
+      // (REMOVED playVoice)
+      
+      // --- ##### จบส่วนฟังก์ชันเสียง ##### ---
+
+      toggleMenuMusic() {
+        if (this.audio.menuBgm.paused) {
+          this.audio.menuBgm.play();
+          this.ui.toggleMusicBtn.textContent = '🔇';
+        } else {
+          this.audio.menuBgm.pause();
+          this.ui.toggleMusicBtn.textContent = '🎵';
+        }
+      }
+
+      exitGame() {
+        if (confirm("ต้องการออกจากเกมใช่หรือไม่?")) {
+          window.close();
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const game = new VisualNovel(scenes);
+    });
+
+  </script>
+</body>
+</html>
